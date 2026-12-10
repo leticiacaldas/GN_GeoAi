@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: maritime
+      POSTGRES_PASSWORD: maritime
+      POSTGRES_DB: maritime
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./03_ais_integration/sql/01_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maritime -d maritime"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MARITIME_DB_URL: postgresql+psycopg2://maritime:maritime@db:5432/maritime
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./outputs:/app/outputs
+      - ./datasets:/app/datasets
+    command: >
+      sh -c "python scripts/run_pipeline.py --synthetic --postgis &&
+             streamlit run 04_vessel_tracking/dashboard/app.py --server.address 0.0.0.0 --server.port 8501"
+
+volumes:
+  pgdata:

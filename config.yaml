@@ -1,0 +1,65 @@
+# Configuração central do Monitoramento Marítimo Rio Grande.
+# Todos os scripts leem este arquivo (ou outro passado com --config).
+
+project:
+  name: monitoramento-maritimo-rio-grande
+  metric_crs: "EPSG:32722"        # UTM 22S — cobre Rio Grande/RS.
+
+aoi:
+  name: "Porto de Rio Grande offshore (RS)"
+  bbox: [-52.35, -32.25, -51.85, -31.85]   # lon_min, lat_min, lon_max, lat_max (WGS84)
+
+paths:
+  synthetic: datasets/synthetic
+  raw: datasets/raw
+  outputs: outputs
+  land_polygons: datasets/synthetic/land.geojson     # troque por um shapefile de linha de costa real
+  port_polygons: datasets/synthetic/ports.geojson    # zonas portuárias / fundeadouros
+
+sentinel1:
+  polarization: VV
+  pixel_size_m: 25            # resolução de saída quando a cena precisa ser reprojetada
+  speckle_filter: lee         # lee | none  (usado na imagem de visualização)
+  speckle_window: 5
+  enl: 4.4                    # número equivalente de looks (Sentinel-1 IW GRDH ≈ 4.4)
+  land_buffer_m: 250          # amplia a máscara de terra para evitar falsos alvos na costa
+
+detection:
+  method: gamma               # gamma (CA-CFAR p/ clutter gama) | gaussian (CFAR de 2 parâmetros)
+  guard_window: 15            # pixels (lado da janela de guarda)
+  train_window: 41            # pixels (lado da janela de treino)
+  pfa: 1.0e-7                 # probabilidade de falso alarme por pixel
+  closing_iterations: 1
+  min_pixels: 2
+  max_pixels: 1500
+  min_length_m: 15
+  max_length_m: 450
+
+ais:
+  max_speed_kn: 40            # acima disso a velocidade implícita é considerada salto de GPS
+
+matching:
+  time_window_min: 30         # janela de busca de mensagens AIS em torno do horário da cena
+  max_distance_m: 600         # distância base do gate de associação
+  uncertainty_kn_factor: 0.15 # incerteza extra por segundo de extrapolação (m/s por nó)
+
+tracking:
+  gap_minutes: 30             # lacuna que quebra uma trajetória em segmentos
+  min_points: 5
+  turn_window_min: 10
+  turn_threshold_deg: 35
+  turn_min_speed_kn: 3
+  course_smoothing_min: 4
+  stop_speed_kn: 0.7
+  stop_min_duration_min: 30
+  loiter_speed_kn: 4.0
+  loiter_min_duration_min: 60
+  loiter_max_radius_m: 3000
+  gap_event_min: 60           # lacuna de AIS no mar que vira evento "ais_gap"
+  encounter_distance_m: 500
+  encounter_max_speed_kn: 2.0
+  encounter_min_duration_min: 30
+  resample_min: 5
+
+database:
+  url: "postgresql+psycopg2://maritime:maritime@localhost:5432/maritime"   # sobrescrito por MARITIME_DB_URL

@@ -1,0 +1,3 @@
+exp_id,date,software,version,input,operation,parameters,runtime_s,bias_db,rmse_db,pearson_r,enl,edge_preservation_r,iou,agreement_f1,notes
+E1,,ERDAS IMAGINE,,outputs/01_preprocessing/<cena>_sigma0_masked.tif,Speckle Suppression - Lee,window=5,,,,,,,,,
+E1,,Python,,outputs/01_preprocessing/<cena>_sigma0_masked.tif,lee_filter,window=5 enl=4.4,,,,,,,,,referência

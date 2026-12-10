@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# dados e resultados gerados
+datasets/raw/*
+!datasets/raw/.gitkeep
+datasets/synthetic/
+outputs/*
+!outputs/.gitkeep
+
+# credenciais
+.env
+
+# ferramentas locais de VS Code/assistentes
+.agents/
+.claude/
+.vscode/
